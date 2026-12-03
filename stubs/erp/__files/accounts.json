@@ -35,10 +35,28 @@
       },
       "currencyCode": "GBP",
       "modifiedAt": "2026-10-01 08:30:00"
+    },
+    {
+      "accountNo": "A-1003",
+      "name": "Madeup Civils GmbH",
+      "accountType": "TRADE",
+      "contact": {
+        "email": "office@madeup-civils.example",
+        "telephone": "01632 960003",
+        "fax": null
+      },
+      "address": {
+        "line1": "Yard 9, Nowhere Park",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AD",
+        "country": "GB"
+      },
+      "currencyCode": "EUR",
+      "modifiedAt": "2026-11-25 10:00:00"
     }
   ],
   "page": 1,
   "pageSize": 20,
-  "totalItems": 2,
+  "totalItems": 3,
   "lastPage": true
 }

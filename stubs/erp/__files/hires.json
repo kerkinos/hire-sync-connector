@@ -79,10 +79,330 @@
           "unitPrice": 85.0
         }
       ]
+    },
+    {
+      "hireId": 3003,
+      "hireNumber": "H-1003",
+      "kind": "HIRE",
+      "state": "CONFIRMED",
+      "customer": {
+        "accountNo": "A-1001",
+        "name": "Fictional Groundworks Ltd"
+      },
+      "depotCode": "NORTH",
+      "orderRef": "PO-FAKE-1003",
+      "siteAddress": {
+        "line1": "Plot 3, Pretend Lane",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AC",
+        "country": "GB"
+      },
+      "startDate": "2027-01-11",
+      "startTime": "08:00",
+      "dueBackDate": "2027-02-05",
+      "dueBackTime": "17:00",
+      "closedDate": null,
+      "closedTime": null,
+      "modifiedAt": "2026-11-28 09:12:40",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "EX-0050",
+          "startDate": "2027-01-11",
+          "startTime": "08:00",
+          "dueBackDate": "2027-02-05",
+          "dueBackTime": "17:00",
+          "returnedDate": null,
+          "returnedTime": null,
+          "pickupBooked": false,
+          "ratePeriod": "WEEK",
+          "unitPrice": 410.0
+        }
+      ]
+    },
+    {
+      "hireId": 3010,
+      "hireNumber": "Q-2001",
+      "kind": "QUOTE",
+      "state": "UNCONFIRMED",
+      "customer": {
+        "accountNo": "A-1003",
+        "name": "Madeup Civils GmbH"
+      },
+      "depotCode": "NORTH",
+      "orderRef": null,
+      "siteAddress": {
+        "line1": "Yard 9, Nowhere Park",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AD",
+        "country": "GB"
+      },
+      "startDate": "2026-12-01",
+      "startTime": "08:00",
+      "dueBackDate": "2026-12-12",
+      "dueBackTime": "17:00",
+      "closedDate": null,
+      "closedTime": null,
+      "modifiedAt": "2026-11-27 16:02:11",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "EX-0050",
+          "startDate": "2026-12-01",
+          "startTime": "08:00",
+          "dueBackDate": "2026-12-12",
+          "dueBackTime": "17:00",
+          "returnedDate": null,
+          "returnedTime": null,
+          "pickupBooked": false,
+          "ratePeriod": "WEEK",
+          "unitPrice": 395.0
+        }
+      ]
+    },
+    {
+      "hireId": 3004,
+      "hireNumber": "H-1004",
+      "kind": "HIRE",
+      "state": "CANCELLED",
+      "customer": {
+        "accountNo": "A-1002",
+        "name": "Pat Placeholder"
+      },
+      "depotCode": "NORTH",
+      "orderRef": null,
+      "siteAddress": {
+        "line1": "2 Imaginary Road",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AB",
+        "country": "GB"
+      },
+      "startDate": "2026-11-30",
+      "startTime": "09:00",
+      "dueBackDate": "2026-12-07",
+      "dueBackTime": "17:00",
+      "closedDate": null,
+      "closedTime": null,
+      "modifiedAt": "2026-11-29 13:45:00",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "TL-0011",
+          "startDate": "2026-11-30",
+          "startTime": "09:00",
+          "dueBackDate": "2026-12-07",
+          "dueBackTime": "17:00",
+          "returnedDate": null,
+          "returnedTime": null,
+          "pickupBooked": false,
+          "ratePeriod": "DAY",
+          "unitPrice": 120.0
+        }
+      ]
+    },
+    {
+      "hireId": 3005,
+      "hireNumber": "H-1005",
+      "kind": "HIRE",
+      "state": "CONFIRMED",
+      "customer": {
+        "accountNo": "A-1002",
+        "name": "Pat Placeholder"
+      },
+      "depotCode": "NORTH",
+      "orderRef": null,
+      "siteAddress": {
+        "line1": "2 Imaginary Road",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AB",
+        "country": "GB"
+      },
+      "startDate": "2026-11-20",
+      "startTime": "08:00",
+      "dueBackDate": "2026-12-04",
+      "dueBackTime": "17:00",
+      "closedDate": null,
+      "closedTime": null,
+      "modifiedAt": "2026-11-20 07:55:30",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "MX-0031",
+          "startDate": "2026-11-20",
+          "startTime": "08:00",
+          "dueBackDate": "2026-12-04",
+          "dueBackTime": "17:00",
+          "returnedDate": null,
+          "returnedTime": null,
+          "pickupBooked": true,
+          "ratePeriod": "DAY",
+          "unitPrice": 35.0
+        }
+      ]
+    },
+    {
+      "hireId": 3008,
+      "hireNumber": "H-1008",
+      "kind": "HIRE",
+      "state": "CONFIRMED",
+      "customer": {
+        "accountNo": "A-1003",
+        "name": "Madeup Civils GmbH"
+      },
+      "depotCode": "NORTH",
+      "orderRef": "PO-FAKE-1008",
+      "siteAddress": {
+        "line1": "Yard 9, Nowhere Park",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AD",
+        "country": "GB"
+      },
+      "startDate": "2026-11-26",
+      "startTime": "07:30",
+      "dueBackDate": null,
+      "dueBackTime": null,
+      "closedDate": null,
+      "closedTime": null,
+      "modifiedAt": "2026-11-26 07:20:05",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "RL-0005",
+          "startDate": "2026-11-26",
+          "startTime": null,
+          "dueBackDate": null,
+          "dueBackTime": null,
+          "returnedDate": null,
+          "returnedTime": null,
+          "pickupBooked": false,
+          "ratePeriod": "MONTH",
+          "unitPrice": 900.0
+        }
+      ]
+    },
+    {
+      "hireId": 2950,
+      "hireNumber": "H-0950",
+      "kind": "HIRE",
+      "state": "CLOSED",
+      "customer": {
+        "accountNo": "A-1002",
+        "name": "Pat Placeholder"
+      },
+      "depotCode": "NORTH",
+      "orderRef": null,
+      "siteAddress": {
+        "line1": "2 Imaginary Road",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AB",
+        "country": "GB"
+      },
+      "startDate": "2026-08-03",
+      "startTime": "08:00",
+      "dueBackDate": "2026-08-28",
+      "dueBackTime": "17:00",
+      "closedDate": "2026-08-28",
+      "closedTime": "15:30",
+      "modifiedAt": "2026-08-28 15:30:00",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "EX-0042",
+          "startDate": "2026-08-03",
+          "startTime": "08:00",
+          "dueBackDate": "2026-08-28",
+          "dueBackTime": "17:00",
+          "returnedDate": "2026-08-28",
+          "returnedTime": "15:00",
+          "pickupBooked": false,
+          "ratePeriod": "WEEK",
+          "unitPrice": 520.0
+        }
+      ]
+    },
+    {
+      "hireId": 2907,
+      "hireNumber": "H-0907",
+      "kind": "HIRE",
+      "state": "CLOSED",
+      "customer": {
+        "accountNo": "A-1001",
+        "name": "Fictional Groundworks Ltd"
+      },
+      "depotCode": "NORTH",
+      "orderRef": "PO-FAKE-0907",
+      "siteAddress": {
+        "line1": "Plot 3, Pretend Lane",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AC",
+        "country": "GB"
+      },
+      "startDate": "2025-03-10",
+      "startTime": "08:00",
+      "dueBackDate": "2025-03-21",
+      "dueBackTime": "17:00",
+      "closedDate": "2025-03-21",
+      "closedTime": "16:00",
+      "modifiedAt": "2025-03-21 16:00:00",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "8 tonne digger, yellow",
+          "startDate": "2025-03-10",
+          "startTime": "08:00",
+          "dueBackDate": "2025-03-21",
+          "dueBackTime": "17:00",
+          "returnedDate": "2025-03-21",
+          "returnedTime": "15:45",
+          "pickupBooked": false,
+          "ratePeriod": "WEEK",
+          "unitPrice": 480.0
+        }
+      ]
+    },
+    {
+      "hireId": 3009,
+      "hireNumber": "H-1009",
+      "kind": "HIRE",
+      "state": "UNCONFIRMED",
+      "customer": {
+        "accountNo": "A-1002",
+        "name": "Pat Placeholder"
+      },
+      "depotCode": "NORTH",
+      "orderRef": null,
+      "siteAddress": {
+        "line1": "2 Imaginary Road",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AB",
+        "country": "GB"
+      },
+      "startDate": "2026-12-10",
+      "startTime": "09:00",
+      "dueBackDate": "2026-12-17",
+      "dueBackTime": "17:00",
+      "closedDate": null,
+      "closedTime": null,
+      "modifiedAt": "2026-12-02 10:10:10",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "DU-0007",
+          "startDate": "2026-12-10",
+          "startTime": "09:00",
+          "dueBackDate": "2026-12-17",
+          "dueBackTime": "17:00",
+          "returnedDate": null,
+          "returnedTime": null,
+          "pickupBooked": false,
+          "ratePeriod": "DAY",
+          "unitPrice": 85.0
+        }
+      ]
     }
   ],
   "page": 1,
   "pageSize": 20,
-  "totalItems": 2,
+  "totalItems": 10,
   "lastPage": true
 }

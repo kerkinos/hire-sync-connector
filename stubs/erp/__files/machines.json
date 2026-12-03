@@ -27,10 +27,66 @@
       "availableFrom": null,
       "disposedOn": null,
       "modifiedAt": "2026-10-20 16:05:00"
+    },
+    {
+      "machineId": 2003,
+      "stockNumber": "EX-0050",
+      "serialNumber": "FAKE-SN-0050",
+      "categoryCode": "EXC-5T",
+      "make": "Fakeplant",
+      "model": "Digger 5T",
+      "fleet": "HIRE",
+      "state": "IN_YARD",
+      "depotCode": "NORTH",
+      "availableFrom": null,
+      "disposedOn": null,
+      "modifiedAt": "2026-11-28 09:15:00"
+    },
+    {
+      "machineId": 2004,
+      "stockNumber": "TL-0011",
+      "serialNumber": "FAKE-SN-0011",
+      "categoryCode": "TEL-7M",
+      "make": "Fakeplant",
+      "model": "Telehandler 7M",
+      "fleet": "HIRE",
+      "state": "IN_WORKSHOP",
+      "depotCode": "NORTH",
+      "availableFrom": null,
+      "disposedOn": null,
+      "modifiedAt": "2026-11-30 14:20:00"
+    },
+    {
+      "machineId": 2005,
+      "stockNumber": "MX-0031",
+      "serialNumber": null,
+      "categoryCode": "MIX-250",
+      "make": "Fakeplant",
+      "model": "Mixer 250L",
+      "fleet": "HIRE",
+      "state": "ON_HIRE",
+      "depotCode": "NORTH",
+      "availableFrom": null,
+      "disposedOn": null,
+      "modifiedAt": "2026-11-20 08:10:00"
+    },
+    {
+      "machineId": 2006,
+      "stockNumber": "RL-0005",
+      "serialNumber": "FAKE-SN-0005",
+      "categoryCode": "ROL-120",
+      "make": "Fakeplant",
+      "model": "Roller 120",
+      "fleet": "HIRE",
+      "state": "IN_YARD",
+      "depotCode": "NORTH",
+      "availableFrom": null,
+      "disposedOn": null,
+      "modifiedAt": "2026-11-12 11:00:00"
     }
   ],
   "page": 1,
   "pageSize": 20,
-  "totalItems": 2,
+  "totalItems": 6,
   "lastPage": true
 }
