@@ -11,9 +11,11 @@ import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,11 +95,76 @@ class ErpClientTest {
         assertThat(requestedPages()).containsExactly("1", "2");
     }
 
+    // A hire is only complete with its customer and lines, and one on page 2 is lost unless every page is read.
+    @Test
+    void readHiresReadsEveryPageAndEachHireWithItsCustomerAndLines() {
+        stubHirePage(1, """
+                {"items": [{"hireId": 20417, "hireNumber": "H-100231", "kind": "HIRE", "state": "CONFIRMED",
+                            "customer": {"accountNo": "A-3301", "name": "Northfield Groundworks Ltd"},
+                            "depotCode": "NORTH", "startDate": "2026-11-02", "startTime": "08:00",
+                            "lines": [{"lineNo": 1, "stockNumber": "EX-0042", "startDate": "2026-11-02",
+                                       "startTime": null, "dueBackDate": "2026-12-04", "returnedDate": "2026-11-27",
+                                       "pickupBooked": true, "ratePeriod": "WEEK", "unitPrice": 540.0}]}],
+                 "page": 1, "pageSize": 50, "totalItems": 2, "lastPage": false}
+                """);
+        stubHirePage(2, """
+                {"items": [{"hireId": 20418, "hireNumber": "H-100232", "kind": "HIRE", "state": "UNCONFIRMED",
+                            "customer": {"accountNo": "A-3302"}, "startDate": "2026-11-09", "lines": []}],
+                 "page": 2, "pageSize": 50, "totalItems": 2, "lastPage": true}
+                """);
+
+        List<Hire> hires = erpClient.readHires("token-1234");
+
+        assertThat(hires).extracting(Hire::hireNumber).containsExactly("H-100231", "H-100232");
+        Hire hire = hires.get(0);
+        assertThat(hire.kind()).isEqualTo(Hire.Kind.HIRE);
+        assertThat(hire.state()).isEqualTo(Hire.State.CONFIRMED);
+        assertThat(hire.customer().accountNo()).isEqualTo("A-3301");
+        assertThat(hire.startDate()).isEqualTo(LocalDate.of(2026, 11, 2));
+        assertThat(hire.lines())
+                .extracting(HireLine::stockNumber, HireLine::startDate, HireLine::startTime, HireLine::returnedDate,
+                        HireLine::pickupBooked)
+                .containsExactly(tuple("EX-0042", LocalDate.of(2026, 11, 2), null, LocalDate.of(2026, 11, 27), true));
+    }
+
+    // The ERP leaves the account type out of some accounts; one of them must not fail the list.
+    @Test
+    void readAccountsReadsEachAccountAndLeavesAMissingAccountTypeNull() {
+        erp.stubFor(get(urlPathEqualTo("/v3/accounts"))
+                .withHeader("Authorization", equalTo("Bearer token-1234"))
+                .withQueryParam("pageSize", equalTo("50"))
+                .withQueryParam("page", equalTo("1"))
+                .willReturn(okJson("""
+                        {"items": [{"accountNo": "A-3301", "name": "Northfield Groundworks Ltd",
+                                    "accountType": "TRADE", "currencyCode": "GBP"},
+                                   {"accountNo": "A-3302", "name": "Eastgate Civils Ltd", "currencyCode": "EUR"}],
+                         "page": 1, "pageSize": 50, "totalItems": 2, "lastPage": true}
+                        """)));
+
+        List<Account> accounts = erpClient.readAccounts("token-1234");
+
+        assertThat(accounts)
+                .extracting(Account::accountNo, Account::name, Account::accountType, Account::currencyCode)
+                .containsExactly(
+                        tuple("A-3301", "Northfield Groundworks Ltd", Account.AccountType.TRADE, "GBP"),
+                        tuple("A-3302", "Eastgate Civils Ltd", null, "EUR"));
+    }
+
     // Answers only a request with the token, fleet=HIRE and pageSize=50; any other gets a 404 and fails the test.
     private void stubMachinePage(int page, String body) {
         erp.stubFor(get(urlPathEqualTo("/v3/machines"))
                 .withHeader("Authorization", equalTo("Bearer token-1234"))
                 .withQueryParam("fleet", equalTo("HIRE"))
+                .withQueryParam("pageSize", equalTo("50"))
+                .withQueryParam("page", equalTo(String.valueOf(page)))
+                .willReturn(okJson(body)));
+    }
+
+    // Answers only a request with the token, kind=HIRE and pageSize=50; any other gets a 404 and fails the test.
+    private void stubHirePage(int page, String body) {
+        erp.stubFor(get(urlPathEqualTo("/v3/hires"))
+                .withHeader("Authorization", equalTo("Bearer token-1234"))
+                .withQueryParam("kind", equalTo("HIRE"))
                 .withQueryParam("pageSize", equalTo("50"))
                 .withQueryParam("page", equalTo(String.valueOf(page)))
                 .willReturn(okJson(body)));

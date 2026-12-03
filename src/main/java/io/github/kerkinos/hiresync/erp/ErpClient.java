@@ -16,7 +16,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Component
 public class ErpClient {
 
-    // The most the ERP allows on a page: the fewest requests for a list.
+    // The largest page size the ERP allows.
     private static final int PAGE_SIZE = 50;
 
     private final RestClient restClient;
@@ -53,8 +53,25 @@ public class ErpClient {
     }
 
     /**
+     * Reads every hire, page by page, and returns them in the order they arrived.
+     * The vendor's schema names a single Hire here, but its example is a page like the other lists, so the answer
+     * is read as a page.
+     */
+    public List<Hire> readHires(String token) {
+        // Quotations are not contracts; asking only for hires saves requests against the ERP's limit of 60 a minute.
+        return readAllPages(token, "/v3/hires?kind=HIRE", Hire.class);
+    }
+
+    /** Reads every customer account, page by page, and returns them in the order they arrived. */
+    public List<Account> readAccounts(String token) {
+        return readAllPages(token, "/v3/accounts", Account.class);
+    }
+
+    /**
      * Asks for page 1, 2, 3 ... of the list at the path (which may already carry a query) and returns the items
-     * of all pages in the order they arrived. A request that fails is not caught: it ends the read.
+     * of all pages in the order they arrived. A failed request throws, so the run stops with an error and nothing
+     * is sent. A list with a page missing must never be used: requests built from it would remove rentals that
+     * still exist in the ERP.
      */
     private <T> List<T> readAllPages(String token, String path, Class<T> itemType) {
         // Jackson cannot see T at run time, so it is given the whole type, Page<itemType>.
