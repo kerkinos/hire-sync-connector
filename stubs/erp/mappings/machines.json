@@ -1,0 +1,8 @@
+{
+  "request": { "method": "GET", "urlPath": "/v3/machines" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "machines.json"
+  }
+}

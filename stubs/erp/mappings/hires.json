@@ -1,0 +1,8 @@
+{
+  "request": { "method": "GET", "urlPath": "/v3/hires" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "hires.json"
+  }
+}

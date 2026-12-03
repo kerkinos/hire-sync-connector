@@ -43,6 +43,16 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!-- Starts the stub ERP, which lives in the tests with WireMock: ./mvnw -q test-compile exec:java -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>io.github.kerkinos.hiresync.StubErp</mainClass>
+          <classpathScope>test</classpathScope>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
 </project>

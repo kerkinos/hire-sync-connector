@@ -1,0 +1,8 @@
+{
+  "request": { "method": "POST", "url": "/v3/login" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "text/plain" },
+    "body": "stub-token\n"
+  }
+}

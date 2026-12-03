@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "hireId": 3001,
+      "hireNumber": "H-1001",
+      "kind": "HIRE",
+      "state": "CONFIRMED",
+      "customer": {
+        "accountNo": "A-1001",
+        "name": "Fictional Groundworks Ltd"
+      },
+      "depotCode": "NORTH",
+      "orderRef": "PO-FAKE-1001",
+      "siteAddress": {
+        "line1": "Plot 3, Pretend Lane",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AC",
+        "country": "GB"
+      },
+      "startDate": "2026-11-02",
+      "startTime": "08:00",
+      "dueBackDate": "2026-12-04",
+      "dueBackTime": "17:00",
+      "closedDate": null,
+      "closedTime": null,
+      "modifiedAt": "2026-11-02 07:41:10",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "EX-0042",
+          "startDate": "2026-11-02",
+          "startTime": "08:00",
+          "dueBackDate": "2026-12-04",
+          "dueBackTime": "17:00",
+          "returnedDate": null,
+          "returnedTime": null,
+          "pickupBooked": false,
+          "ratePeriod": "WEEK",
+          "unitPrice": 540.0
+        }
+      ]
+    },
+    {
+      "hireId": 3002,
+      "hireNumber": "H-1002",
+      "kind": "HIRE",
+      "state": "CLOSED",
+      "customer": {
+        "accountNo": "A-1002",
+        "name": "Pat Placeholder"
+      },
+      "depotCode": "NORTH",
+      "orderRef": null,
+      "siteAddress": {
+        "line1": "2 Imaginary Road",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AB",
+        "country": "GB"
+      },
+      "startDate": "2026-10-01",
+      "startTime": "09:00",
+      "dueBackDate": "2026-10-20",
+      "dueBackTime": "17:00",
+      "closedDate": "2026-10-20",
+      "closedTime": "16:30",
+      "modifiedAt": "2026-10-20 16:30:00",
+      "lines": [
+        {
+          "lineNo": 1,
+          "stockNumber": "DU-0007",
+          "startDate": "2026-10-01",
+          "startTime": "09:00",
+          "dueBackDate": "2026-10-20",
+          "dueBackTime": "17:00",
+          "returnedDate": "2026-10-20",
+          "returnedTime": "16:00",
+          "pickupBooked": false,
+          "ratePeriod": "DAY",
+          "unitPrice": 85.0
+        }
+      ]
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalItems": 2,
+  "lastPage": true
+}

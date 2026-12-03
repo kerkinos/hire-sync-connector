@@ -15,6 +15,15 @@ java -jar target/hire-sync-connector.jar
 The first command builds the jar and runs the tests, the second runs the connector. On Windows, `mvnw.cmd` takes the
 place of `./mvnw`.
 
+The stub ERP is a fictional Bramble Hire Manager with a few records. Start it in its own terminal; it serves the files
+under `stubs/erp` on `http://localhost:8089` until you press Ctrl+C:
+
+```
+./mvnw -q test-compile exec:java
+```
+
+Edit a body file in `stubs/erp/__files` and the next request gets the new data, without a restart.
+
 ## What I built
 
 ## Decisions I made and why

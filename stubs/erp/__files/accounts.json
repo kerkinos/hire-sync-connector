@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "accountNo": "A-1001",
+      "name": "Fictional Groundworks Ltd",
+      "accountType": "TRADE",
+      "contact": {
+        "email": "accounts@fictional-groundworks.example",
+        "telephone": "01632 960001",
+        "fax": null
+      },
+      "address": {
+        "line1": "1 Imaginary Road",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AA",
+        "country": "GB"
+      },
+      "currencyCode": "GBP",
+      "modifiedAt": "2026-10-01 08:00:00"
+    },
+    {
+      "accountNo": "A-1002",
+      "name": "Pat Placeholder",
+      "accountType": "PRIVATE",
+      "contact": {
+        "email": "pat@placeholder.example",
+        "telephone": "01632 960002",
+        "fax": null
+      },
+      "address": {
+        "line1": "2 Imaginary Road",
+        "city": "Stubton",
+        "postcode": "ZZ1 1AB",
+        "country": "GB"
+      },
+      "currencyCode": "GBP",
+      "modifiedAt": "2026-10-01 08:30:00"
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalItems": 2,
+  "lastPage": true
+}

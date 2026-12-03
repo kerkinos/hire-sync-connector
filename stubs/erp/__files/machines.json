@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "machineId": 2001,
+      "stockNumber": "EX-0042",
+      "serialNumber": "FAKE-SN-0042",
+      "categoryCode": "EXC-8T",
+      "make": "Fakeplant",
+      "model": "Digger 8T",
+      "fleet": "HIRE",
+      "state": "ON_HIRE",
+      "depotCode": "NORTH",
+      "availableFrom": null,
+      "disposedOn": null,
+      "modifiedAt": "2026-11-02 08:05:00"
+    },
+    {
+      "machineId": 2002,
+      "stockNumber": "DU-0007",
+      "serialNumber": null,
+      "categoryCode": "DUM-3T",
+      "make": "Fakeplant",
+      "model": "Dumper 3T",
+      "fleet": "HIRE",
+      "state": "IN_YARD",
+      "depotCode": "NORTH",
+      "availableFrom": null,
+      "disposedOn": null,
+      "modifiedAt": "2026-10-20 16:05:00"
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalItems": 2,
+  "lastPage": true
+}
