@@ -10,6 +10,7 @@ import io.github.kerkinos.hiresync.rental.SentRequests;
 import io.github.kerkinos.hiresync.rental.SynchronizationRequest;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,9 +21,11 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * One run of the connector: reads the ERP, builds the Rental API requests and writes those that changed since the
+ * Runs the connector: each run reads the ERP, builds the Rental API requests and writes those that changed since the
  * last run to the dry-run file. Sending to Trackunit is not built, so it runs only with the option --dry-run.
- * A failed read is not caught: the run ends with the exception, and nothing is written or remembered.
+ * With the setting sync.interval empty there is one run, and a failed read is not caught: the program ends with the
+ * exception, and nothing is written or remembered. With a value, the program runs again after each interval and
+ * logs a failed run instead of ending.
  */
 @Component
 public class SyncRun implements ApplicationRunner {
@@ -35,15 +38,19 @@ public class SyncRun implements ApplicationRunner {
     private final JsonMapper jsonMapper;
     private final Path stateFile;
     private final Clock clock;
+    // Null when sync.interval is empty: then there is one run.
+    private final Duration interval;
 
     public SyncRun(ErpClient erpClient, RentalRequestMapper mapper, DryRunWriter dryRunWriter, JsonMapper jsonMapper,
-                   @Value("${sync.state-file}") Path stateFile, Clock clock) {
+                   @Value("${sync.state-file}") Path stateFile, Clock clock,
+                   @Value("${sync.interval}") Duration interval) {
         this.erpClient = erpClient;
         this.mapper = mapper;
         this.dryRunWriter = dryRunWriter;
         this.jsonMapper = jsonMapper;
         this.stateFile = stateFile;
         this.clock = clock;
+        this.interval = interval;
     }
 
     @Override
@@ -52,7 +59,32 @@ public class SyncRun implements ApplicationRunner {
             log.error("Sending to Trackunit is not built, so nothing was read. Run the connector with --dry-run.");
             return;
         }
+        if (interval == null) {
+            syncOnce();
+        } else {
+            keepRunning();
+        }
+    }
 
+    private void keepRunning() {
+        try {
+            while (true) {
+                try {
+                    syncOnce();
+                } catch (RuntimeException failure) {
+                    // Only the type: an ERP error's message holds the body of the answer, which may name a customer.
+                    log.error("The run failed, the next run is in {}: {}", interval, failure.getClass().getName());
+                }
+                // One thread, and the sleep follows the end of a run: two runs can never overlap.
+                Thread.sleep(interval);
+            }
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void syncOnce() {
+        log.info("Run started");
         String token = erpClient.login();
         List<Machine> machines = erpClient.readMachines(token);
         List<Hire> hires = erpClient.readHires(token);

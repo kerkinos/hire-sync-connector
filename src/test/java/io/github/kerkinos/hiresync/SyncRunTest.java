@@ -1,20 +1,30 @@
 package io.github.kerkinos.hiresync;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.moreThanOrExactly;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import io.github.kerkinos.hiresync.erp.ErpClient;
+import io.github.kerkinos.hiresync.mapping.RentalRequestMapper;
+import io.github.kerkinos.hiresync.rental.DryRunWriter;
 import io.github.kerkinos.hiresync.rental.RentalHeaders;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,6 +87,16 @@ class SyncRunTest {
 
     @Autowired
     SyncRun syncRun;
+
+    // The parts of a SyncRun, for the test that builds one with an interval.
+    @Autowired
+    ErpClient erpClient;
+
+    @Autowired
+    RentalRequestMapper mapper;
+
+    @Autowired
+    DryRunWriter dryRunWriter;
 
     @Autowired
     JsonMapper jsonMapper;
@@ -149,6 +169,34 @@ class SyncRunTest {
         assertThat(stateFile).doesNotExist();
         assertThat(output.getAll().substring(logSoFar).lines().filter(line -> line.contains("ERROR")))
                 .singleElement().asString().contains("no hires");
+    }
+
+    // A failed run must not stop the next one, and the ERP's answer, which may name a customer, stays out of the log.
+    @Test
+    void aFailedRunIsLoggedAndTheRunAfterItStillHappens(CapturedOutput output) {
+        String customerName = stubValues("accounts.json", "name").get(0);
+        erp.stubFor(get(urlPathEqualTo("/v3/accounts"))
+                .willReturn(serverError().withBody("Cannot read the account of " + customerName)));
+        SyncRun keepsRunning = new SyncRun(erpClient, mapper, dryRunWriter, jsonMapper, stateFile, clock,
+                Duration.ofMillis(10));
+        ExecutorService thread = Executors.newSingleThreadExecutor();
+
+        try {
+            thread.submit(() -> {
+                keepsRunning.run(new DefaultApplicationArguments("--dry-run"));
+                return null;
+            });
+            await().atMost(Duration.ofSeconds(10)).untilAsserted(
+                    () -> erp.verify(moreThanOrExactly(2), getRequestedFor(urlPathEqualTo("/v3/accounts"))));
+        } finally {
+            thread.shutdownNow(); // Interrupts the sleep between two runs, which ends the loop.
+        }
+
+        // Only the connector's own lines: WireMock logs the body of its stub too.
+        List<String> failures = output.getAll().lines().filter(line -> line.contains("The run failed")).toList();
+        assertThat(failures).isNotEmpty()
+                .allSatisfy(line -> assertThat(line).contains("ERROR").doesNotContain(customerName));
+        assertThat(failures.get(0)).contains("InternalServerError");
     }
 
     // A value of every item in a file of the stub ERP, so the test does not repeat what the stub says.
