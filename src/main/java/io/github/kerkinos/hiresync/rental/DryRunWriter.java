@@ -12,7 +12,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Writes each request the connector would send to Trackunit as one JSON line in the dry-run file, which is the
- * rental.dry-run-file setting. The Authorization header is never written, so no token reaches the file.
+ * rental.dry-run-file setting. A run calls startRun first, which empties the file, and write only appends, so one run
+ * gives one file. The Authorization header is never written, so no token reaches the file.
  */
 @Component
 public class DryRunWriter {
@@ -29,14 +30,23 @@ public class DryRunWriter {
         this.file = file;
     }
 
+    /** Empties the file and starts the numbering at 1, so a run with nothing to send leaves an empty file. */
+    public void startRun() {
+        try {
+            Files.writeString(file, "");
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot empty the dry-run file " + file, e);
+        }
+        lastSeq = 0;
+    }
+
     public void write(SynchronizationRequest request) {
         int seq = lastSeq + 1;
         String line = jsonMapper.writeValueAsString(
                 new Line(seq, "POST", "/v1/synchronization", RentalHeaders.EVERY_REQUEST, request)) + "\n";
-        // The first write of a run replaces a file an earlier run left, so one run gives one file.
-        StandardOpenOption mode = seq == 1 ? StandardOpenOption.TRUNCATE_EXISTING : StandardOpenOption.APPEND;
+        // Always append: startRun emptied the file, so what is in it came from this run.
         try {
-            Files.writeString(file, line, StandardOpenOption.CREATE, mode);
+            Files.writeString(file, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot write the dry-run file " + file, e);
         }

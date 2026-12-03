@@ -1,7 +1,10 @@
 package io.github.kerkinos.hiresync.rental;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
@@ -39,7 +42,15 @@ public class SentRequests {
     }
 
     public void save() {
-        jsonMapper.writeValue(file, fingerprints);
+        // Written beside the file and then moved into place, so a run that dies here cannot leave half a file
+        // that stops every later run.
+        Path temporaryFile = file.resolveSibling(file.getFileName() + ".tmp");
+        jsonMapper.writeValue(temporaryFile, fingerprints);
+        try {
+            Files.move(temporaryFile, file, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot save the state file " + file, e);
+        }
     }
 
     private String fingerprint(SynchronizationRequest request) {

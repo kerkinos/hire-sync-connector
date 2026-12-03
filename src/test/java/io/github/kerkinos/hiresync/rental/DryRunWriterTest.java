@@ -26,11 +26,12 @@ class DryRunWriterTest {
     // People compare this file with what Trackunit would get, so its exact text matters: the leftover of an earlier
     // run is gone, the fields keep their order, and a missing off-rent date and order number are left out.
     @Test
-    void writesOneJsonLineForEachRequestAndReplacesWhatAnEarlierRunLeft() throws IOException {
+    void writesOneJsonLineForEachRequestAndStartRunReplacesWhatAnEarlierRunLeft() throws IOException {
         Path file = folder.resolve("dry-run.jsonl");
         Files.writeString(file, "a line left by an earlier run\n");
         DryRunWriter writer = new DryRunWriter(jsonMapper, file);
 
+        writer.startRun();
         writer.write(request("SN-1001", "ON_RENT", null, null));
         writer.write(request("SN-2002", "RETURNED", "PO-77", Instant.parse("2026-11-09T17:30:00Z")));
 

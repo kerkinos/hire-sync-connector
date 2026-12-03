@@ -2,3 +2,5 @@ target/
 .idea/
 *.iml
 .vscode/
+dry-run.jsonl
+sync-state.json
