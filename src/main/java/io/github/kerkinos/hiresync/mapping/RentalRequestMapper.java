@@ -8,6 +8,7 @@ import io.github.kerkinos.hiresync.rental.SyncAsset;
 import io.github.kerkinos.hiresync.rental.SyncContract;
 import io.github.kerkinos.hiresync.rental.SyncContractItem;
 import io.github.kerkinos.hiresync.rental.SyncCustomer;
+import io.github.kerkinos.hiresync.rental.SyncRentalRate;
 import io.github.kerkinos.hiresync.rental.SynchronizationRequest;
 import io.github.kerkinos.hiresync.rules.AssetStatusRule;
 import io.github.kerkinos.hiresync.rules.HireTimes;
@@ -89,16 +90,40 @@ public class RentalRequestMapper {
                         line.lineNo(), hire.hireNumber());
                 continue;
             }
-            rentals.add(new Rental(itemOf(hire, line, contract), line.pickupBooked()));
+            rentals.add(new Rental(itemOf(hire, line, contract, account.currencyCode()), line.pickupBooked()));
         }
     }
 
-    private SyncContractItem itemOf(Hire hire, HireLine line, SyncContract contract) {
+    private SyncContractItem itemOf(Hire hire, HireLine line, SyncContract contract, String currencyCode) {
         return new SyncContractItem(
                 hire.hireId() + "-" + line.lineNo(),
                 onRentDateOf(hire, line),
                 offRentDateOf(line),
-                contract);
+                contract,
+                rentalRateOf(line, currencyCode));
+    }
+
+    // The interval is the one field Trackunit requires, so without a rate period there is no rate.
+    // Without a price the rate keeps its interval alone: a currency would price nothing.
+    private static SyncRentalRate rentalRateOf(HireLine line, String currencyCode) {
+        if (line.ratePeriod() == null) {
+            return null;
+        }
+        String interval = intervalOf(line.ratePeriod());
+        if (line.unitPrice() == null) {
+            return new SyncRentalRate(interval, null, null);
+        }
+        return new SyncRentalRate(interval, line.unitPrice(), currencyCode);
+    }
+
+    private static String intervalOf(HireLine.RatePeriod ratePeriod) {
+        return switch (ratePeriod) {
+            case HOUR -> "HOURLY";
+            case DAY -> "DAILY";
+            case WEEK -> "WEEKLY";
+            case MONTH -> "MONTHLY";
+            case FIXED -> "FIXED";
+        };
     }
 
     private Instant onRentDateOf(Hire hire, HireLine line) {

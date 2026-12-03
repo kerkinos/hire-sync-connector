@@ -11,13 +11,16 @@ import io.github.kerkinos.hiresync.rental.SyncAsset;
 import io.github.kerkinos.hiresync.rental.SyncContract;
 import io.github.kerkinos.hiresync.rental.SyncContractItem;
 import io.github.kerkinos.hiresync.rental.SyncCustomer;
+import io.github.kerkinos.hiresync.rental.SyncRentalRate;
 import io.github.kerkinos.hiresync.rental.SynchronizationRequest;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 class RentalRequestMapperTest {
 
@@ -28,6 +31,7 @@ class RentalRequestMapperTest {
     private static final Account TRADE_ACCOUNT = account("A-3301", Account.AccountType.TRADE);
 
     private final RentalRequestMapper mapper = new RentalRequestMapper(ZoneId.of("Europe/London"));
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     // The ordinary case from end to end: 08:00 London time in July must go out as 07:00 UTC.
     @Test
@@ -39,7 +43,7 @@ class RentalRequestMapperTest {
         var onRent = Instant.parse("2026-07-01T07:00:00Z");
         var customer = new SyncCustomer("A-3301", "Customer A-3301", "CONTRACTOR");
         var contract = new SyncContract("1001", "H-1001", "PO-77", onRent, "OPEN", "Europe/London", customer);
-        var item = new SyncContractItem("1001-2", onRent, null, contract);
+        var item = new SyncContractItem("1001-2", onRent, null, contract, null);
         assertThat(requests).containsExactly(
                 new SynchronizationRequest(new SyncAsset("EX-100", "EXTERNAL_REFERENCE", "ON_RENT", List.of(item))));
     }
@@ -146,6 +150,42 @@ class RentalRequestMapperTest {
                 .containsExactly("1002-1", "1003-1", "1001-2");
     }
 
+    // Trackunit accepts only its own interval names, so each rate period needs its own, with the price and currency.
+    @Test
+    void eachRatePeriodGivesItsOwnIntervalWithTheLinePriceAndTheAccountCurrency() {
+        var hire = confirmedHire(1007, "A-3301",
+                ratedLine(1, HireLine.RatePeriod.HOUR, new BigDecimal("12.50")),
+                ratedLine(2, HireLine.RatePeriod.DAY, new BigDecimal("90.00")),
+                ratedLine(3, HireLine.RatePeriod.WEEK, new BigDecimal("540.0")),
+                ratedLine(4, HireLine.RatePeriod.MONTH, new BigDecimal("1800.0")),
+                ratedLine(5, HireLine.RatePeriod.FIXED, new BigDecimal("250.0")));
+
+        var requests = mapper.toRequests(List.of(machine("EX-100")), List.of(hire), List.of(TRADE_ACCOUNT), NOW);
+
+        assertThat(requests.get(0).asset().contractItems()).extracting(SyncContractItem::rentalRate).containsExactly(
+                new SyncRentalRate("HOURLY", new BigDecimal("12.50"), "GBP"),
+                new SyncRentalRate("DAILY", new BigDecimal("90.00"), "GBP"),
+                new SyncRentalRate("WEEKLY", new BigDecimal("540.0"), "GBP"),
+                new SyncRentalRate("MONTHLY", new BigDecimal("1800.0"), "GBP"),
+                new SyncRentalRate("FIXED", new BigDecimal("250.0"), "GBP"));
+    }
+
+    // The interval is required and the price optional: no rate period gives no rate, no price keeps the interval.
+    @Test
+    void lineWithoutARatePeriodHasNoRentalRateAndLineWithoutAPriceHasTheIntervalOnly() {
+        var hire = confirmedHire(1008, "A-3301",
+                ratedLine(1, null, new BigDecimal("100.0")),
+                ratedLine(2, HireLine.RatePeriod.DAY, null));
+
+        var requests = mapper.toRequests(List.of(machine("EX-100")), List.of(hire), List.of(TRADE_ACCOUNT), NOW);
+
+        var items = requests.get(0).asset().contractItems();
+        assertThat(items).extracting(SyncContractItem::rentalRate)
+                .containsExactly(null, new SyncRentalRate("DAILY", null, null));
+        // As JSON, because comparing records would not notice a "unitPrice":null written for a missing price.
+        assertThat(jsonMapper.writeValueAsString(items.get(1))).contains("\"rentalRate\":{\"interval\":\"DAILY\"}");
+    }
+
     private static Machine machine(String stockNumber) {
         return new Machine(1, stockNumber, null, Machine.Fleet.HIRE, Machine.State.IN_YARD);
     }
@@ -154,10 +194,15 @@ class RentalRequestMapperTest {
         return new Account(accountNo, "Customer " + accountNo, type, "GBP");
     }
 
-    // A line that starts at 08:00 on the given day and has not been returned.
+    // A line that starts at 08:00 on the given day, has not been returned and has no rate.
     private static HireLine line(int lineNo, String stockNumber, LocalDate startDate) {
         return new HireLine(lineNo, stockNumber, startDate, LocalTime.of(8, 0), null, null,
-                false, HireLine.RatePeriod.DAY, null);
+                false, null, null);
+    }
+
+    // A line on EX-100 that starts at 08:00 on 1 July, has not been returned and has the given rate.
+    private static HireLine ratedLine(int lineNo, HireLine.RatePeriod ratePeriod, BigDecimal unitPrice) {
+        return new HireLine(lineNo, "EX-100", JULY_1, LocalTime.of(8, 0), null, null, false, ratePeriod, unitPrice);
     }
 
     private static Hire confirmedHire(long hireId, String accountNo, HireLine... lines) {

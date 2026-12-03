@@ -64,7 +64,7 @@ class DryRunWriterTest {
         SyncContract contract = new SyncContract("HIRE-5001", "5001", orderNumber,
                 Instant.parse("2026-11-02T08:00:00Z"), "OPEN", "Europe/London", customer);
         SyncContractItem item = new SyncContractItem("HIRE-5001-1", Instant.parse("2026-11-02T08:00:00Z"),
-                offRentDate, contract);
+                offRentDate, contract, null);
         return new SynchronizationRequest(new SyncAsset(serialNumber, "SERIAL_NUMBER", assetStatus, List.of(item)));
     }
 }

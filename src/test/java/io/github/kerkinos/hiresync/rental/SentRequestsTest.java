@@ -67,6 +67,6 @@ class SentRequestsTest {
     private static SyncContractItem contractItem(String externalReference) {
         var customer = new SyncCustomer("C-17", CUSTOMER_NAME, "CONTRACTOR");
         var contract = new SyncContract("H-100", "H-100", null, START, "OPEN", null, customer);
-        return new SyncContractItem(externalReference, START, null, contract);
+        return new SyncContractItem(externalReference, START, null, contract, null);
     }
 }
