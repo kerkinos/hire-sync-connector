@@ -2,14 +2,19 @@ package io.github.kerkinos.hiresync.erp;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -51,5 +56,57 @@ class ErpClientTest {
         erp.verify(postRequestedFor(urlEqualTo("/v3/login"))
                 .withHeader("Content-Type", equalTo("application/json"))
                 .withRequestBody(equalToJson("{\"username\": \"test-user\", \"password\": \"test-password\"}")));
+    }
+
+    // A page holds 50 machines at most, so the fleet is complete only if every page is read, in order.
+    @Test
+    void readMachinesAsksForPageAfterPageUntilTheLastPage() {
+        stubMachinePage(1, """
+                {"items": [{"machineId": 1, "stockNumber": "EX-0042", "fleet": "HIRE", "state": "IN_YARD"}],
+                 "page": 1, "pageSize": 50, "totalItems": 2, "lastPage": false}
+                """);
+        stubMachinePage(2, """
+                {"items": [{"machineId": 2, "stockNumber": "EX-0043", "fleet": "HIRE", "state": "ON_HIRE"}],
+                 "page": 2, "pageSize": 50, "totalItems": 2, "lastPage": true}
+                """);
+
+        List<Machine> machines = erpClient.readMachines("token-1234");
+
+        assertThat(machines).extracting(Machine::stockNumber).containsExactly("EX-0042", "EX-0043");
+        assertThat(requestedPages()).containsExactly("1", "2");
+    }
+
+    // An ERP that never sets lastPage would otherwise keep the connector asking for pages for ever.
+    @Test
+    void readMachinesStopsAtAnEmptyPageEvenWhenTheErpDoesNotSayItIsTheLast() {
+        stubMachinePage(1, """
+                {"items": [{"machineId": 1, "stockNumber": "EX-0042", "fleet": "HIRE", "state": "IN_YARD"}],
+                 "page": 1, "pageSize": 50, "totalItems": 1, "lastPage": false}
+                """);
+        stubMachinePage(2, """
+                {"items": [], "page": 2, "pageSize": 50, "totalItems": 1, "lastPage": false}
+                """);
+
+        List<Machine> machines = erpClient.readMachines("token-1234");
+
+        assertThat(machines).extracting(Machine::stockNumber).containsExactly("EX-0042");
+        assertThat(requestedPages()).containsExactly("1", "2");
+    }
+
+    // Answers only a request with the token, fleet=HIRE and pageSize=50; any other gets a 404 and fails the test.
+    private void stubMachinePage(int page, String body) {
+        erp.stubFor(get(urlPathEqualTo("/v3/machines"))
+                .withHeader("Authorization", equalTo("Bearer token-1234"))
+                .withQueryParam("fleet", equalTo("HIRE"))
+                .withQueryParam("pageSize", equalTo("50"))
+                .withQueryParam("page", equalTo(String.valueOf(page)))
+                .willReturn(okJson(body)));
+    }
+
+    // The page numbers the connector asked the ERP for, in the order it asked.
+    private List<String> requestedPages() {
+        return erp.findAll(getRequestedFor(urlPathEqualTo("/v3/machines"))).stream()
+                .map(request -> request.queryParameter("page").firstValue())
+                .toList();
     }
 }
